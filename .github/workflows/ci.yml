@@ -9,6 +9,7 @@ on:
       - 'cminet/**'
       - 'miadash/**'
       - 'libreqda/**'
+      - 'grapetree/**'
   push:
     branches:
       - main
@@ -19,6 +20,7 @@ on:
       - 'cminet/**'
       - 'miadash/**'
       - 'libreqda/**'
+      - 'grapetree/**'
   release:
     types:
       - published
@@ -37,6 +39,7 @@ on:
           - cminet
           - miadash
           - libreqda
+          - grapetree
       tag:
         description: Image tag to publish (leave empty to auto-increment the latest published version; the image also gets :latest)
         required: false
@@ -56,6 +59,7 @@ jobs:
       cminet: ${{ steps.filter.outputs.cminet }}
       miadash: ${{ steps.filter.outputs.miadash }}
       libreqda: ${{ steps.filter.outputs.libreqda }}
+      grapetree: ${{ steps.filter.outputs.grapetree }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -80,6 +84,9 @@ jobs:
             libreqda:
               - '.github/workflows/ci.yml'
               - 'libreqda/**'
+            grapetree:
+              - '.github/workflows/ci.yml'
+              - 'grapetree/**'
 
   build-metadavis:
     needs: changes
@@ -126,6 +133,15 @@ jobs:
       image: libreqda-gxit
       push: false
 
+  build-grapetree:
+    needs: changes
+    if: needs.changes.outputs.grapetree == 'true'
+    uses: ./.github/workflows/image.yml
+    with:
+      context: grapetree
+      image: grapetree-gxit
+      push: false
+
   # Computes the next version tag (e.g. 1.0.0 -> 1.0.1) from the version tags
   # already published on quay.io. Release jobs fall back to this whenever no
   # explicit tag was requested, so publishing never clobbers an existing tag.
@@ -141,6 +157,7 @@ jobs:
       cminet: ${{ steps.bump.outputs.cminet }}
       miadash: ${{ steps.bump.outputs.miadash }}
       libreqda: ${{ steps.bump.outputs.libreqda }}
+      grapetree: ${{ steps.bump.outputs.grapetree }}
     steps:
       - name: Compute next version tag per image
         id: bump
@@ -152,7 +169,7 @@ jobs:
           if [ -n "${QUAY_OAUTH_TOKEN:-}" ]; then
             auth=(-u '$oauthtoken:'"${QUAY_OAUTH_TOKEN}")
           fi
-          for image in metadavis microbiomeprofiler cminet miadash libreqda; do
+          for image in metadavis microbiomeprofiler cminet miadash libreqda grapetree; do
             tags=""
             for page in $(seq 1 20); do
               names=$(curl -sf "${auth[@]}" \
@@ -244,4 +261,18 @@ jobs:
       image: libreqda-gxit
       push: true
       tag: ${{ github.event.client_payload.tag || (github.event_name == 'release' && github.event.release.tag_name) || inputs.tag || needs.next-tag.outputs.libreqda }}
+    secrets: inherit
+
+  release-grapetree:
+    needs: next-tag
+    if: >-
+      github.event_name == 'release' ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.image == 'grapetree') ||
+      (github.event_name == 'workflow_dispatch' && inputs.image == 'grapetree')
+    uses: ./.github/workflows/image.yml
+    with:
+      context: grapetree
+      image: grapetree-gxit
+      push: true
+      tag: ${{ github.event.client_payload.tag || (github.event_name == 'release' && github.event.release.tag_name) || inputs.tag || needs.next-tag.outputs.grapetree }}
     secrets: inherit
