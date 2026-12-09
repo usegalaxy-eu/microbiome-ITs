@@ -27,6 +27,7 @@ on:
         type: choice
         options:
           - libreqda
+          - grapetree
           - miadash
           - cminet
           - metadavis

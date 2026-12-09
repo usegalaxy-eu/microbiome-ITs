@@ -13,6 +13,7 @@ build, run and register it:
 | [`cminet/`](cminet/) | [solislemuslab/CMiNetShinyAPP](https://github.com/solislemuslab/CMiNetShinyAPP) | [paulzierep/CMiNetShinyAPP](https://github.com/paulzierep/CMiNetShinyAPP/tree/galaxy-it-adaptations) | `quay.io/galaxy/cminet-gxit` |
 | [`miadash/`](miadash/) | [microbiome/miaDash](https://github.com/microbiome/miaDash) | [paulzierep/miaDash](https://github.com/paulzierep/miaDash/tree/galaxy-it-adaptations) | `quay.io/galaxy/miadash-gxit` |
 | [`libreqda/`](libreqda/) | [bin-cirst/libreqda/libre-qda](https://gitlab.com/bin-cirst/libreqda/libre-qda) | *none - used as-is from upstream's own image* | `quay.io/galaxy/libreqda-gxit` |
+| [`grapetree/`](grapetree/) | [achtman-lab/GrapeTree](https://github.com/achtman-lab/GrapeTree) | *none - installed unchanged from PyPI* | `quay.io/galaxy/grapetree-gxit` |
 
 > **⚠ License pending for two tools.** Neither upstream ships a license file yet,
 > which means we have no explicit permission to redistribute their code inside
@@ -57,6 +58,11 @@ container image (`phunudes/libreqda`, built by the app's own CI), so the
 Dockerfile there only resets the image's entrypoint and no application fork
 exists. Its wrapper currently has no Galaxy inputs or outputs either - the
 tool is the plain application running inside Galaxy.
+
+`grapetree` needs no fork either: the image installs upstream's PyPI release,
+and the wrapper uses the app's own `?tree=...&metadata=...` start-up loader. A
+small Flask route added by the tool's config file serves the staged datasets
+to that loader (see [`grapetree/README.md`](grapetree/README.md)).
 
 The build never reads a local checkout: each Dockerfile clones the fork at build
 time, so a forked app's change shows up in the image without anything being
@@ -153,6 +159,7 @@ normal way to publish a new image:
 | `cminet` | `quay.io/galaxy/cminet-gxit:<tag>` and `:latest` |
 | `miadash` | `quay.io/galaxy/miadash-gxit:<tag>` and `:latest` |
 | `libreqda` | `quay.io/galaxy/libreqda-gxit:<tag>` and `:latest` |
+| `grapetree` | `quay.io/galaxy/grapetree-gxit:<tag>` and `:latest` |
 
 Leave the `tag` input **empty** and the workflow auto-increments the version
 instead: it reads the version tags already published on `quay.io/galaxy` for the
