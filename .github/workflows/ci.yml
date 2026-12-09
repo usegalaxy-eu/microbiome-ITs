@@ -87,7 +87,6 @@ jobs:
             grapetree:
               - '.github/workflows/ci.yml'
               - 'grapetree/**'
-      - 'grapetree/**'
 
   build-metadavis:
     needs: changes
