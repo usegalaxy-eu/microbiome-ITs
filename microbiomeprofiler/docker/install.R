@@ -61,9 +61,14 @@ Sys.setenv(`_R_CHECK_FORCE_SUGGESTS_` = "false")
 app_source <- Sys.getenv("MICROBIOMEPROFILER_SOURCE", "/opt/src/MicrobiomeProfiler")
 
 # clusterProfiler and enrichplot are Bioconductor packages, not CRAN ones.
-bioc_packages <- c("clusterProfiler", "enrichplot")
+# S4Vectors and SummarizedExperiment are imported by enrichit (>= 0.2.8, on
+# CRAN), but install.packages() cannot fetch Bioconductor packages, so they
+# have to be in place before enrichit is installed in the CRAN step below.
+bioc_packages <- c("clusterProfiler", "enrichplot", "S4Vectors", "SummarizedExperiment")
 
-# The rest of DESCRIPTION's Imports, which are all on CRAN.
+# The rest of DESCRIPTION's Imports, which are all on CRAN. enrichit is not in
+# the snapshot (published later); install.packages() finds it on the live CRAN
+# fallback repository.
 cran_packages <- c(
     "enrichit", "config", "digest", "DT", "golem", "gson", "magrittr",
     "jsonlite", "shiny", "shinyWidgets", "shinycustomloader", "htmltools",
@@ -82,9 +87,10 @@ build_packages <- c("BiocManager", "pkgload", "remotes")
 # moment anything has already loaded rlang - which BiocManager does. Upgrading
 # rlang first is what makes the rest load.
 #
-# enrichit is here because it was published to CRAN after the snapshot was cut
-# and the current MicrobiomeProfiler requires >= 0.2.2.
-live_cran_packages <- c("rlang", "enrichit")
+# enrichit used to be installed here too, but it now imports Bioconductor
+# packages that do not exist yet at this point; it is installed with the other
+# CRAN packages, after the Bioconductor step.
+live_cran_packages <- c("rlang")
 live_cran_repo <- c(CRAN_live = "https://cloud.r-project.org")
 
 # rlang must be at least this new, or the packages above cannot be loaded.
