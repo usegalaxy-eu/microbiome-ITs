@@ -8,25 +8,18 @@ build, run and register it:
 
 | Directory | App (upstream) | Fork @ `galaxy-it-adaptations` | Container image |
 | --- | --- | --- | --- |
-| [`metadavis/`](metadavis/) | [GudaLab/MetaDAVis](https://github.com/GudaLab/MetaDAVis) | [paulzierep/MetaDAVis](https://github.com/paulzierep/MetaDAVis/tree/galaxy-it-adaptations) |  |
-| [`microbiomeprofiler/`](microbiomeprofiler/) | [YuLab-SMU/MicrobiomeProfiler](https://github.com/YuLab-SMU/MicrobiomeProfiler) | [paulzierep/MicrobiomeProfiler](https://github.com/paulzierep/MicrobiomeProfiler/tree/galaxy-it-adaptations) |  |
+| [`metadavis/`](metadavis/) | [GudaLab/MetaDAVis](https://github.com/GudaLab/MetaDAVis) | [paulzierep/MetaDAVis](https://github.com/paulzierep/MetaDAVis/tree/galaxy-it-adaptations) | `quay.io/galaxy/metadavis-gxit` |
+| [`microbiomeprofiler/`](microbiomeprofiler/) | [YuLab-SMU/MicrobiomeProfiler](https://github.com/YuLab-SMU/MicrobiomeProfiler) | [paulzierep/MicrobiomeProfiler](https://github.com/paulzierep/MicrobiomeProfiler/tree/galaxy-it-adaptations) | `quay.io/galaxy/microbiomeprofiler-gxit` |
 | [`cminet/`](cminet/) | [solislemuslab/CMiNetShinyAPP](https://github.com/solislemuslab/CMiNetShinyAPP) | [paulzierep/CMiNetShinyAPP](https://github.com/paulzierep/CMiNetShinyAPP/tree/galaxy-it-adaptations) | `quay.io/galaxy/cminet-gxit` |
 | [`miadash/`](miadash/) | [microbiome/miaDash](https://github.com/microbiome/miaDash) | [paulzierep/miaDash](https://github.com/paulzierep/miaDash/tree/galaxy-it-adaptations) | `quay.io/galaxy/miadash-gxit` |
 | [`libreqda/`](libreqda/) | [bin-cirst/libreqda/libre-qda](https://gitlab.com/bin-cirst/libreqda/libre-qda) | *none - used as-is from upstream's own image* | `quay.io/galaxy/libreqda-gxit` |
 | [`grapetree/`](grapetree/) | [achtman-lab/GrapeTree](https://github.com/achtman-lab/GrapeTree) | *none - installed unchanged from PyPI* | `quay.io/galaxy/grapetree-gxit` |
 
-> **⚠ License pending for two tools.** Neither upstream ships a license file yet,
-> which means we have no explicit permission to redistribute their code inside
-> container images. We have asked the maintainers to add one and are waiting for
-> a reply:
->
-> - [GudaLab/MetaDAVis#1](https://github.com/GudaLab/MetaDAVis/issues/1)
-> - [YuLab-SMU/MicrobiomeProfiler#7](https://github.com/YuLab-SMU/MicrobiomeProfiler/issues/7)
->
-> Until a license is added, treat `metadavis` and `microbiomeprofiler` as
-> **unlicensed upstream code** and do not publish their images more widely than
-> the current testing context. `cminet` (GPL-3.0) and `miadash` (Artistic-2.0)
-> are unaffected.
+Licenses: MetaDAVis GPL-3.0 (upstream `LICENSE`, added after
+[GudaLab/MetaDAVis#1](https://github.com/GudaLab/MetaDAVis/issues/1)),
+MicrobiomeProfiler GPL-2 (`License:` field of its `DESCRIPTION`, see
+[YuLab-SMU/MicrobiomeProfiler#7](https://github.com/YuLab-SMU/MicrobiomeProfiler/issues/7)),
+CMiNet GPL-3.0, miaDash Artistic-2.0, LibreQDA BSD-3-Clause, GrapeTree GPL-3.0.
 
 ## Application forks
 
