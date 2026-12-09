@@ -1,0 +1,20 @@
+# Single origin for the sylphd web app and its API.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode gzip
+
+	# The API: /api/info -> http://127.0.0.1:8765/info
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:8765
+	}
+
+	# Upstream's static web app (web/ of the release, with our config.js)
+	handle {
+		root * /srv/web
+		file_server
+	}
+}

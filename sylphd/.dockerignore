@@ -1,0 +1,9 @@
+# The app is cloned from git inside the Dockerfile; nothing from a local
+# checkout or test run may become a build input.
+sylphd-src/
+local_*/
+tests/data/
+*.syldb
+*.syl2db
+*.sqlite
+.git

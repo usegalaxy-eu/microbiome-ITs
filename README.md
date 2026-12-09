@@ -13,6 +13,7 @@ build, run and register it:
 | [`cminet/`](cminet/) | [solislemuslab/CMiNetShinyAPP](https://github.com/solislemuslab/CMiNetShinyAPP) | [paulzierep/CMiNetShinyAPP](https://github.com/paulzierep/CMiNetShinyAPP/tree/galaxy-it-adaptations) | `quay.io/galaxy/cminet-gxit` |
 | [`miadash/`](miadash/) | [microbiome/miaDash](https://github.com/microbiome/miaDash) | [paulzierep/miaDash](https://github.com/paulzierep/miaDash/tree/galaxy-it-adaptations) | `quay.io/galaxy/miadash-gxit` |
 | [`libreqda/`](libreqda/) | [bin-cirst/libreqda/libre-qda](https://gitlab.com/bin-cirst/libreqda/libre-qda) | *none - used as-is from upstream's own image* | `quay.io/galaxy/libreqda-gxit` |
+| [`sylphd/`](sylphd/) | [Abrinca/sylphd](https://github.com/Abrinca/sylphd) | *none - upstream image + web app, only `config.js` replaced* | `quay.io/galaxy/sylphd-gxit` |
 
 > **⚠ License pending for two tools.** Neither upstream ships a license file yet,
 > which means we have no explicit permission to redistribute their code inside
@@ -153,6 +154,7 @@ normal way to publish a new image:
 | `cminet` | `quay.io/galaxy/cminet-gxit:<tag>` and `:latest` |
 | `miadash` | `quay.io/galaxy/miadash-gxit:<tag>` and `:latest` |
 | `libreqda` | `quay.io/galaxy/libreqda-gxit:<tag>` and `:latest` |
+| `sylphd` | `quay.io/galaxy/sylphd-gxit:<tag>` and `:latest` |
 
 Leave the `tag` input **empty** and the workflow auto-increments the version
 instead: it reads the version tags already published on `quay.io/galaxy` for the
@@ -243,6 +245,8 @@ line to add.
 - Results are sent back into the user's Galaxy history rather than downloaded by
   hand: the images ship `galaxy-ie-helpers`, and each tool XML declares a
   collection over its outputs directory. See the per-tool READMEs for the details.
+- sylphd needs a sylph database on the server (data table `sylphd_databases`,
+  mounted read-only into the job container); see [`sylphd/README.md`](sylphd/README.md).
 - MicrobiomeProfiler needs outbound internet access at runtime (KEGG REST,
   eggNOG, SMPDB, Disbiome, HMDB). MetaDAVis and miaDash are self-contained; CMiNet
   needs internet only for its optional lookups.

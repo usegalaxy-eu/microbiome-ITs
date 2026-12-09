@@ -1,0 +1,98 @@
+<tool id="interactive_tool_sylphd" tool_type="interactive" name="sylphd" version="0.10.0" profile="23.1">
+    <description>Profile reads and identify genomes with sylph, sketched in your browser</description>
+    <icon src="sylphd.png"/>
+    <requirements>
+        <container type="docker">quay.io/galaxy/sylphd-gxit:1.0.0</container>
+    </requirements>
+    <entry_points>
+        <!-- The web app resolves the API against its own URL (docker/config.js),
+             but sylphd itself has no root-path setting, so the tool is served
+             from its own host like the other web apps in this repository. -->
+        <entry_point name="sylphd ($db.fields.name)" requires_domain="True">
+            <port>8080</port>
+        </entry_point>
+    </entry_points>
+    <command detect_errors="exit_code"><![CDATA[
+        #if $taxonomy:
+            ## Build sylphd's metadata SQLite from the sylph-tax files of the
+            ## sylph_tax_database data table (offline: --cache-dir is read-only
+            ## and already holds the files). A failure only costs the taxonomy.
+            sylphd setup -q
+                --taxonomy '$db.fields.sylph_tax_identifier'
+                --cache-dir '$taxonomy.fields.path'
+                -o sylphd_meta.sqlite
+                > '$server_log' 2>&1
+            || echo "sylphd-gxit: no taxonomy for '$db.fields.sylph_tax_identifier', profiling without it" >> '$server_log' ;
+        #end if
+        export SYLPHD_MAX_UPLOAD_MB=2048 &&
+        exec /usr/local/bin/sylphd-gxit
+            --db '$db.fields.value'='$db.fields.path'
+            #if $taxonomy:
+                \$( [ -s sylphd_meta.sqlite ] && echo --meta sylphd_meta.sqlite )
+            #end if
+            --name 'sylphd on Galaxy'
+            --log-level warning
+            >> '$server_log' 2>&1
+    ]]></command>
+    <inputs>
+        <param name="db" type="select" label="Sylph database" help="Installed with the data manager 'Download pre-built sylph databases'.">
+            <options from_data_table="sylph_databases">
+                <validator type="no_options" message="No sylph database is installed on this server"/>
+            </options>
+        </param>
+        <param name="taxonomy" type="select" optional="true" label="sylph-tax taxonomy files" help="Installed with the data manager 'Download sylph-tax taxonomy metadata files'. Adds the taxonomic profile (lineages) for the selected database; without it only the detected genomes are listed.">
+            <options from_data_table="sylph_tax_database"/>
+        </param>
+    </inputs>
+    <outputs>
+        <data name="server_log" format="txt" label="${tool.name} server log"/>
+    </outputs>
+    <tests>
+        <test expect_num_outputs="1">
+            <param name="db" value="uhgv_c200"/>
+            <param name="taxonomy" value="sylph_tax_test"/>
+        </test>
+    </tests>
+    <help format="markdown"><![CDATA[
+**sylphd** runs a [sylph](https://github.com/bluenote-1577/sylph) server with a web interface:
+
+- **Reads**: profile a sequencing run (FASTQ/FASTA, `.gz` is fine; single-end, paired R1/R2 or interleaved)
+  into taxonomic and sequence abundances, with the estimated unknown fraction, charts and a table of
+  the detected genomes.
+- **Assembly**: find the closest genomes of an assembly or MAG and get a species call at 95% ANI,
+  or check each contig separately (contamination screening).
+
+**Your sequences never leave your computer.** Files are sketched *in your browser* (WebAssembly);
+only the sketch (a few MB, even for tens of GB of reads) is sent to the server of this session.
+
+### How to use it
+
+1. Pick the database and start the tool. Large databases take a short while to load; the session
+   opens when the server is ready.
+2. Open the session from **Interactive Tools**, choose *Reads* or *Assembly* and drop your files.
+3. Download the results (TSV, JSON, `.sylphmpa`, or the `.sylsp` sketch to re-profile later) and
+   upload them to your history if you want to keep them in Galaxy.
+
+### Runtime
+
+Sketching runs at roughly 25 MB/s of reads in the browser: a few million read pairs take
+seconds, 50 million read pairs a few minutes. Profiling on the server takes well under a second
+for small databases and a few seconds for GTDB.
+
+### Notes
+
+- Abundances are relative to what the database contains. Organisms without a close genome in
+  the database (below about 95% ANI) are reported as the unknown fraction, not as a relative.
+- For batch profiling of many datasets in a workflow, use the regular **sylph profile** tools.
+]]></help>
+    <citations>
+        <citation type="doi">10.1038/s41587-024-02412-y</citation>
+        <citation type="bibtex">@misc{sylphd,
+            author = {Abrinca Genomics},
+            title = {sylphd: a sylph server with in-browser sketching},
+            year = {2026},
+            publisher = {GitHub},
+            howpublished = {\url{https://github.com/Abrinca/sylphd}},
+        }</citation>
+    </citations>
+</tool>
