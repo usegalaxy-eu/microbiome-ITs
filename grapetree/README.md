@@ -36,9 +36,10 @@ start-up. The tool uses that loader instead of patching the application:
    output, which is linked as `galaxy/tree`.
 2. A generated `galaxy_grapetree.py` imports upstream's Flask app and adds one
    route, `/galaxy/<name>`, that serves those two files (nothing else).
-3. The entry point's `<url>` is templated: `?tree=galaxy/tree` plus
-   `&metadata=galaxy/metadata` when metadata was given, and empty for the
-   "start empty" mode.
+3. The same file redirects a plain request for `/` to `/?tree=galaxy/tree`
+   (plus `&metadata=galaxy/metadata` when metadata was staged). In the
+   "start empty" mode nothing is staged, so `/` serves the empty page. The
+   entry point therefore has no `<url>`: it is the same for every run.
 
 The page posts to the root-absolute `/maketree` (tree building from profiles
 dropped into the browser), so the entry point uses `requires_domain="True"`.
@@ -93,5 +94,9 @@ Tested on 2026-12-09 with `planemo serve` and the local Galaxy:
   `newick`.
 - *A tree* (Newick): entry point `.../?tree=galaxy/tree`, tree shown.
 - *Nothing*: entry point without query string, empty GrapeTree.
+- 2026-12-10, after moving the start-up logic into `galaxy_grapetree.py`: in
+  the image, `/` redirects (relative `Location`) to `?tree=galaxy/tree`, or to
+  `?tree=galaxy/tree&metadata=galaxy/metadata`, depending on what was staged,
+  and serves the empty page when nothing was staged.
 - In the image: all four methods build trees from the example profiles;
   a GrapeTree JSON (`examples/ParaC_Ragna.json`) restores layout and colours.
